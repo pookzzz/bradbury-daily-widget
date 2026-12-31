@@ -23,6 +23,13 @@ jobs:
       - name: Fetch Bradbury RSS and update today.json
         run: python3 sync.py --write-json today.json --days 7
 
+      - name: Sync and clip new readables to Notion (when secrets are set)
+        if: ${{ secrets.NOTION_TOKEN != '' && secrets.NOTION_DATABASE_ID != '' }}
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+        run: python3 sync.py --clip --days 2
+
       - name: Commit updated feed if changed
         run: |
           git config user.name "github-actions[bot]"

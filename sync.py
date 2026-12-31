@@ -158,8 +158,99 @@ def existing_urls(database_id: str, token: str) -> set[str]:
     return urls
 
 
-def create_readable_page(database_id: str, token: str, entry: ReadableEntry) -> dict:
-    payload = {
+def extract_article_blocks(url: str, max_blocks: int = 40) -> list[dict]:
+    """Best-effort stdlib HTML text extractor for clipping into Notion page bodies."""
+    from html.parser import HTMLParser
+
+    class _Extractor(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.skip = 0
+            self.in_main = False
+            self.has_main = False
+            self.chunks: list[str] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            if tag in ("script", "style", "nav", "header", "footer", "aside", "noscript", "svg"):
+                self.skip += 1
+            elif tag in ("article", "main"):
+                self.in_main = True
+                self.has_main = True
+            elif tag in ("p", "br", "div", "li", "h1", "h2", "h3", "h4", "blockquote"):
+                self.chunks.append("\n")
+
+        def handle_endtag(self, tag: str) -> None:
+            if tag in ("script", "style", "nav", "header", "footer", "aside", "noscript", "svg"):
+                self.skip = max(0, self.skip - 1)
+            elif tag in ("article", "main"):
+                self.in_main = False
+            elif tag in ("p", "div", "li", "h1", "h2", "h3", "h4", "blockquote"):
+                self.chunks.append("\n")
+
+        def handle_data(self, data: str) -> None:
+            if self.skip == 0 and (self.in_main or not self.has_main):
+                self.chunks.append(data)
+
+    blocks: list[dict] = [
+        {
+            "object": "block",
+            "type": "callout",
+            "callout": {
+                "rich_text": [
+                    {"type": "text", "text": {"content": "Original source: "}},
+                    {"type": "text", "text": {"content": url, "link": {"url": url}}},
+                ],
+                "icon": {"type": "emoji", "emoji": "🔗"},
+                "color": "gray_background",
+            },
+        }
+    ]
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+        parser = _Extractor()
+        parser.feed(raw)
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in html.unescape("".join(parser.chunks)).splitlines()]
+        paragraphs = [ln for ln in lines if ln]
+        if len("\n".join(paragraphs)) < 120:
+            blocks.append(
+                {
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {
+                        "rich_text": [
+                            {
+                                "type": "text",
+                                "text": {
+                                    "content": "This source renders dynamically in a browser—open the Original source link above (or clip with Notion Web Clipper)."
+                                },
+                            }
+                        ]
+                    },
+                }
+            )
+            return blocks
+        for para in paragraphs[:max_blocks]:
+            blocks.append(
+                {
+                    "object": "block",
+                    "type": "paragraph",
+                    "paragraph": {"rich_text": [{"type": "text", "text": {"content": para[:1900]}}]},
+                }
+            )
+    except Exception as exc:
+        blocks.append(
+            {
+                "object": "block",
+                "type": "paragraph",
+                "paragraph": {"rich_text": [{"type": "text", "text": {"content": f"Could not auto-clip ({exc}). Read at the link above."}}]},
+            }
+        )
+    return blocks
+
+
+def create_readable_page(database_id: str, token: str, entry: ReadableEntry, clip_body: bool = False) -> dict:
+    payload: dict = {
         "parent": {"database_id": database_id},
         "properties": {
             "Title": {"title": [{"text": {"content": entry.title[:200]}}]},
@@ -172,6 +263,8 @@ def create_readable_page(database_id: str, token: str, entry: ReadableEntry) -> 
             "Done": {"checkbox": False},
         },
     }
+    if clip_body:
+        payload["children"] = extract_article_blocks(entry.url)
     return notion_request("POST", "/pages", token, payload)
 
 
@@ -179,6 +272,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Bradbury Challenge RSS to Notion.")
     parser.add_argument("--dry-run", action="store_true", help="Fetch and parse RSS without writing to Notion.")
     parser.add_argument("--write-json", type=str, default="", help="Write grouped daily trios JSON to the given file path.")
+    parser.add_argument("--clip", action="store_true", help="Also clip readable page text into each Notion page body (for personal workspace use).")
     parser.add_argument("--days", type=int, default=1, help="Number of recent days to process (default: 1; 0 = all).")
     args = parser.parse_args()
 
@@ -238,7 +332,7 @@ def main() -> int:
         if entry.url in seen:
             skipped += 1
             continue
-        create_readable_page(database_id, token, entry)
+        create_readable_page(database_id, token, entry, clip_body=args.clip)
         seen.add(entry.url)
         created += 1
 
