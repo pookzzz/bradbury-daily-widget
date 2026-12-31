@@ -1,0 +1,202 @@
+{
+  "source": "https://bradburychallenge.org/feed.xml",
+  "updated_at": "2026-12-31T17:01:37Z",
+  "days": [
+    {
+      "date": "2026-12-31",
+      "day_title": "Readings for Thursday, 31 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/31/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Outlook",
+          "author": "Archibald Lampman",
+          "source": "Representative Poetry Online (University of Toronto)",
+          "url": "https://rpo.library.utoronto.ca/content/outlook"
+        },
+        {
+          "kind": "Essay",
+          "title": "The Art of Whaling: Illustrations from the Logbooks of Nantucket Whaleships",
+          "author": "Jessica Boyall",
+          "source": "The Public Domain Review",
+          "url": "https://publicdomainreview.org/essay/the-art-of-whaling/"
+        },
+        {
+          "kind": "Story",
+          "title": "The Lady, or the Tiger?",
+          "author": "Frank Stockton",
+          "source": "Library of Short Stories",
+          "url": "https://www.libraryofshortstories.com/onlinereader/the-lady-or-the-tiger"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "day_title": "Readings for Wednesday, 30 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/30/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Caute",
+          "author": "Ryszard Krynicki, trans. Clare Cavanagh",
+          "source": "The New York Review of Books",
+          "url": "https://www.nybooks.com/articles/2017/11/23/caute/"
+        },
+        {
+          "kind": "Essay",
+          "title": "Taking the Waters in Desert Hot Springs",
+          "author": "Ariana Kelly",
+          "source": "Los Angeles Review of Books",
+          "url": "https://lareviewofbooks.org/article/taking-the-waters-in-desert-hot-springs/"
+        },
+        {
+          "kind": "Story",
+          "title": "Let’s Play Dead",
+          "author": "Senaa Ahmad",
+          "source": "Lit Hub",
+          "url": "https://lithub.com/lets-play-dead/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "day_title": "Readings for Tuesday, 29 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/29/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "The Spirit",
+          "author": "Geoffrey Anketell Studdert Kennedy",
+          "source": "Representative Poetry Online (University of Toronto)",
+          "url": "https://rpo.library.utoronto.ca/content/spirit"
+        },
+        {
+          "kind": "Essay",
+          "title": "Joachim du Bellay",
+          "author": "Walter Pater",
+          "source": "Wikisource",
+          "url": "https://en.wikisource.org/wiki/Studies_in_the_History_of_the_Renaissance/Joachim_du_Bellay"
+        },
+        {
+          "kind": "Story",
+          "title": "About Love",
+          "author": "Anton Chekhov, trans. Constance Garnett",
+          "source": "Library of Short Stories",
+          "url": "https://www.libraryofshortstories.com/onlinereader/about-love"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "day_title": "Readings for Monday, 28 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/28/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Last Will and Testament",
+          "author": "Polly Clark",
+          "source": "Poetry Archive",
+          "url": "https://poetryarchive.org/poem/last-will-and-testament/"
+        },
+        {
+          "kind": "Essay",
+          "title": "Why Does Love Got to Be So Sad?",
+          "author": "Mark Edmundson",
+          "source": "Los Angeles Review of Books",
+          "url": "https://lareviewofbooks.org/article/love-got-sad/"
+        },
+        {
+          "kind": "Story",
+          "title": "Flag",
+          "author": "Ha Seong-nan, trans. Janet Hong",
+          "source": "Lit Hub",
+          "url": "https://lithub.com/flag/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "day_title": "Readings for Sunday, 27 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/27/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "The Female of the Species",
+          "author": "Rudyard Kipling",
+          "source": "Representative Poetry Online (University of Toronto)",
+          "url": "https://rpo.library.utoronto.ca/content/female-species"
+        },
+        {
+          "kind": "Essay",
+          "title": "The Life and Work of Nehemiah Grew",
+          "author": "Brian Garret",
+          "source": "The Public Domain Review",
+          "url": "https://publicdomainreview.org/essay/the-life-and-work-of-nehemiah-grew/"
+        },
+        {
+          "kind": "Story",
+          "title": "The God in the Bowl",
+          "author": "Robert E. Howard",
+          "source": "Library of Short Stories",
+          "url": "https://www.libraryofshortstories.com/onlinereader/the-god-in-the-bowl"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "day_title": "Readings for Saturday, 26 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/26/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Cruise Control",
+          "author": "Eric Amling",
+          "source": "Lit Hub",
+          "url": "https://lithub.com/read-cruise-control-a-new-poem-by-eric-amling/"
+        },
+        {
+          "kind": "Essay",
+          "title": "Letter to the Editor: Timothy Aubry Responds to Jean-Thomas Tremblay’s Review of His “Guilty Aesthetic Pleasures”",
+          "author": "Timothy Aubry",
+          "source": "Los Angeles Review of Books",
+          "url": "https://lareviewofbooks.org/article/letter-to-the-editor-timothy-aubry-responds-to-jean-thomas-tremblays-review-his-guilty-aesthetic-pleasures/"
+        },
+        {
+          "kind": "Story",
+          "title": "Baptism",
+          "author": "Gabriela Alemán, trans. Mary Ellen Fieweger",
+          "source": "Lit Hub",
+          "url": "https://lithub.com/gabriela-aleman/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "day_title": "Readings for Friday, 25 December 2026",
+      "day_url": "https://bradburychallenge.org/2026/12/25/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Town Eclogues: Wednesday; The Tête à Tête",
+          "author": "Lady Mary Wortley Montagu",
+          "source": "Representative Poetry Online (University of Toronto)",
+          "url": "https://rpo.library.utoronto.ca/content/town-eclogues-wednesday-tete-tete"
+        },
+        {
+          "kind": "Essay",
+          "title": "Vernon Lee’s Satan the Waster: Pacifism and the Avant-Garde",
+          "author": "Amanda Gagel",
+          "source": "The Public Domain Review",
+          "url": "https://publicdomainreview.org/essay/vernon-lees-satan-the-waster-pacifism-and-the-avant-garde/"
+        },
+        {
+          "kind": "Story",
+          "title": "Abel and His Great Adventure",
+          "author": "L. M. Montgomery",
+          "source": "Library of Short Stories",
+          "url": "https://www.libraryofshortstories.com/onlinereader/abel-and-his-great-adventure"
+        }
+      ]
+    }
+  ]
+}

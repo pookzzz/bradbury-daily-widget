@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bradbury Challenge · Today's Trio</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7faff;
+      --ink: #12263f;
+      --muted: #4b5f78;
+      --line: #dce5f3;
+      --blue: #006ac0;
+      --poem-bg: #e8f2fc;
+      --poem-fg: #0b57a4;
+      --essay-bg: #e9f7ef;
+      --essay-fg: #146c43;
+      --story-bg: #f3ecfc;
+      --story-fg: #5e35b1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 14px;
+      line-height: 1.4;
+    }
+    .widget {
+      max-width: 820px;
+      margin: 0 auto;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: var(--bg);
+      padding: 16px 18px;
+      box-shadow: 0 6px 24px rgba(18, 38, 63, 0.05);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--blue);
+    }
+    .brand-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--poem-bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select, button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--blue); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .pill.Poem { background: var(--poem-bg); color: var(--poem-fg); }
+    .pill.Essay { background: var(--essay-bg); color: var(--essay-fg); }
+    .pill.Story { background: var(--story-bg); color: var(--story-fg); }
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .read-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      transition: opacity 0.15s ease;
+    }
+    .read-btn:hover { opacity: 0.9; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .footer a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-badge">{&gt;&lt;}</span>
+        <span>Tonight’s Bradbury Trio</span>
+      </div>
+      <div class="controls">
+        <select id="day-select" aria-label="Select reading day"></select>
+        <button id="copy-btn" type="button">Copy Trio</button>
+      </div>
+    </div>
+    <div id="cards" class="grid">Loading today's readings…</div>
+    <div class="footer">
+      <span id="source-note">Synced daily from <a id="day-link" href="https://bradburychallenge.org/" target="_blank" rel="noopener">bradburychallenge.org</a></span>
+      <span id="updated-at"></span>
+    </div>
+  </div>
+
+  <script>
+    const daySelect = document.getElementById("day-select");
+    const cardsEl = document.getElementById("cards");
+    const dayLinkEl = document.getElementById("day-link");
+    const updatedEl = document.getElementById("updated-at");
+    const copyBtn = document.getElementById("copy-btn");
+    let feedData = null;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderDay(idx) {
+      const day = feedData.days[idx];
+      if (!day) return;
+      dayLinkEl.href = day.day_url || "https://bradburychallenge.org/";
+      cardsEl.innerHTML = day.readings.map(r => `
+        <div class="card">
+          <div>
+            <span class="pill ${esc(r.kind)}">${esc(r.kind)}</span>
+            <div class="title" title="${esc(r.title)}">${esc(r.title)}</div>
+            <div class="meta">${esc(r.author)}${r.source ? " · " + esc(r.source) : ""}</div>
+          </div>
+          <a class="read-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Read ${esc(r.kind)} ↗</a>
+        </div>
+      `).join("");
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      if (!feedData) return;
+      const day = feedData.days[daySelect.selectedIndex];
+      const summary = `${day.date} — ` + day.readings.map(r => `${r.kind}: ${r.title} (${r.author})`).join(" | ");
+      try {
+        await navigator.clipboard.writeText(summary);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Trio"; }, 1600);
+      } catch {
+        copyBtn.textContent = "Copy failed";
+      }
+    });
+
+    daySelect.addEventListener("change", () => renderDay(daySelect.selectedIndex));
+
+    fetch("./today.json?v=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        feedData = data;
+        daySelect.innerHTML = data.days.map(d => `<option value="${esc(d.date)}">${esc(d.date)}</option>`).join("");
+        if (data.updated_at) updatedEl.textContent = "Updated " + data.updated_at.slice(0, 10);
+        renderDay(0);
+      })
+      .catch(() => {
+        cardsEl.textContent = "Unable to load today's feed. Open bradburychallenge.org directly.";
+      });
+  </script>
+</body>
+</html>

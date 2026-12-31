@@ -1,0 +1,36 @@
+name: Daily Bradbury RSS Refresh
+
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch Bradbury RSS and update today.json
+        run: python3 sync.py --write-json today.json --days 7
+
+      - name: Commit updated feed if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet today.json; then
+            git add today.json
+            git commit -m "chore: refresh bradbury daily trio"
+            git push
+          else
+            echo "No feed changes."
+          fi
