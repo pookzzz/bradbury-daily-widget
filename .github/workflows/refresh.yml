@@ -24,11 +24,15 @@ jobs:
         run: python3 sync.py --write-json today.json --days 7
 
       - name: Sync and clip new readables to Notion (when secrets are set)
-        if: ${{ secrets.NOTION_TOKEN != '' && secrets.NOTION_DATABASE_ID != '' }}
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
-        run: python3 sync.py --clip --days 2
+        run: |
+          if [ -n "$NOTION_TOKEN" ] && [ -n "$NOTION_DATABASE_ID" ]; then
+            python3 sync.py --clip --days 2
+          else
+            echo "Notion secrets not set; skipping Notion sync."
+          fi
 
       - name: Commit updated feed if changed
         run: |
