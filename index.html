@@ -67,7 +67,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    select, button {
+    select {
       font: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -78,7 +78,7 @@
       padding: 5px 10px;
       cursor: pointer;
     }
-    button:hover, select:hover { border-color: var(--blue); }
+    select:hover { border-color: var(--blue); }
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -161,7 +161,6 @@
       </div>
       <div class="controls">
         <select id="day-select" aria-label="Select reading day"></select>
-        <button id="copy-btn" type="button">Copy Trio</button>
       </div>
     </div>
     <div id="cards" class="grid">Loading today's readings…</div>
@@ -176,7 +175,6 @@
     const cardsEl = document.getElementById("cards");
     const dayLinkEl = document.getElementById("day-link");
     const updatedEl = document.getElementById("updated-at");
-    const copyBtn = document.getElementById("copy-btn");
     let feedData = null;
 
     function esc(s) {
@@ -200,19 +198,6 @@
         </div>
       `).join("");
     }
-
-    copyBtn.addEventListener("click", async () => {
-      if (!feedData) return;
-      const day = feedData.days[daySelect.selectedIndex];
-      const summary = `${day.date} — ` + day.readings.map(r => `${r.kind}: ${r.title} (${r.author})`).join(" | ");
-      try {
-        await navigator.clipboard.writeText(summary);
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy Trio"; }, 1600);
-      } catch {
-        copyBtn.textContent = "Copy failed";
-      }
-    });
 
     daySelect.addEventListener("change", () => renderDay(daySelect.selectedIndex));
 

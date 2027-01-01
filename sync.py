@@ -311,22 +311,27 @@ def fetch_og_image(url: str) -> str:
     return FALLBACK_COVER_URL
 
 
-def create_readable_page(database_id: str, token: str, entry: ReadableEntry) -> dict:
+def create_readable_page(
+    database_id: str, token: str, entry: ReadableEntry, passport_page_id: str = ""
+) -> dict:
     cover_url = fetch_og_image(entry.url)
+    properties: dict = {
+        "Title": {"title": [{"text": {"content": entry.title[:200]}}]},
+        "Type": {"select": {"name": entry.kind}},
+        "Date": {"date": {"start": entry.date_iso}},
+        "Author": {"rich_text": [{"text": {"content": entry.author[:200]}}]},
+        "Source": {"rich_text": [{"text": {"content": entry.source[:200]}}]},
+        "Link": {"url": entry.url},
+        "DayURL": {"url": entry.day_url},
+        "Done": {"checkbox": False},
+    }
+    if passport_page_id:
+        properties["Passport"] = {"relation": [{"id": passport_page_id}]}
     payload: dict = {
         "parent": {"database_id": database_id},
         "icon": {"type": "emoji", "emoji": TYPE_ICONS.get(entry.kind, "📚")},
         "cover": {"type": "external", "external": {"url": cover_url}},
-        "properties": {
-            "Title": {"title": [{"text": {"content": entry.title[:200]}}]},
-            "Type": {"select": {"name": entry.kind}},
-            "Date": {"date": {"start": entry.date_iso}},
-            "Author": {"rich_text": [{"text": {"content": entry.author[:200]}}]},
-            "Source": {"rich_text": [{"text": {"content": entry.source[:200]}}]},
-            "Link": {"url": entry.url},
-            "DayURL": {"url": entry.day_url},
-            "Done": {"checkbox": False},
-        },
+        "properties": properties,
         "children": build_reading_card_blocks(entry),
     }
     return notion_request("POST", "/pages", token, payload)
@@ -384,6 +389,7 @@ def main() -> int:
 
     token = os.environ.get("NOTION_TOKEN", "").strip()
     database_id = os.environ.get("NOTION_DATABASE_ID", "").strip()
+    passport_page_id = os.environ.get("NOTION_PASSPORT_PAGE_ID", "").strip()
     if not token or not database_id:
         print("Error: set NOTION_TOKEN and NOTION_DATABASE_ID (or run with --dry-run).", file=sys.stderr)
         return 2
@@ -395,7 +401,7 @@ def main() -> int:
         if entry.url in seen:
             skipped += 1
             continue
-        create_readable_page(database_id, token, entry)
+        create_readable_page(database_id, token, entry, passport_page_id=passport_page_id)
         seen.add(entry.url)
         created += 1
 

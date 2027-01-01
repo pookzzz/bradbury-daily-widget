@@ -27,6 +27,7 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          NOTION_PASSPORT_PAGE_ID: ${{ secrets.NOTION_PASSPORT_PAGE_ID }}
         run: |
           if [ -n "$NOTION_TOKEN" ] && [ -n "$NOTION_DATABASE_ID" ]; then
             python3 sync.py --days 2
