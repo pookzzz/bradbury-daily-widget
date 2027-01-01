@@ -285,9 +285,38 @@ def build_reading_card_blocks(entry: ReadableEntry) -> list[dict]:
     return blocks
 
 
+FALLBACK_COVER_URL = "https://pookzzz.github.io/bradbury-daily-widget/cover.png"
+TYPE_ICONS = {"Poem": "🪶", "Essay": "☕", "Story": "📖"}
+
+
+def fetch_og_image(url: str) -> str:
+    """Fetch OpenGraph og:image preview URL for richer Notion page covers; falls back to branded cover."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            chunk = resp.read(200_000).decode("utf-8", "ignore")
+        match = re.search(
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', chunk, re.IGNORECASE
+        )
+        if not match:
+            match = re.search(
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', chunk, re.IGNORECASE
+            )
+        if match:
+            candidate = html.unescape(match.group(1)).strip()
+            if candidate.startswith(("https://", "http://")):
+                return candidate
+    except Exception:
+        pass
+    return FALLBACK_COVER_URL
+
+
 def create_readable_page(database_id: str, token: str, entry: ReadableEntry) -> dict:
+    cover_url = fetch_og_image(entry.url)
     payload: dict = {
         "parent": {"database_id": database_id},
+        "icon": {"type": "emoji", "emoji": TYPE_ICONS.get(entry.kind, "📚")},
+        "cover": {"type": "external", "external": {"url": cover_url}},
         "properties": {
             "Title": {"title": [{"text": {"content": entry.title[:200]}}]},
             "Type": {"select": {"name": entry.kind}},
