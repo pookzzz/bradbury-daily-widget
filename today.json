@@ -1,7 +1,35 @@
 {
   "source": "https://bradburychallenge.org/feed.xml",
-  "updated_at": "2026-12-31T17:41:44Z",
+  "updated_at": "2027-01-01T05:47:18Z",
   "days": [
+    {
+      "date": "2027-01-01",
+      "day_title": "Readings for Friday, 1 January 2027",
+      "day_url": "https://bradburychallenge.org/2027/01/01/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Hurricane Hits England",
+          "author": "Grace Nichols",
+          "source": "Poetry Archive",
+          "url": "https://poetryarchive.org/poem/hurricane-hits-england/"
+        },
+        {
+          "kind": "Essay",
+          "title": "L.A. Booksellers on Their Favorite Reads of 2023",
+          "author": "LARB Staff",
+          "source": "Los Angeles Review of Books",
+          "url": "https://lareviewofbooks.org/article/l-a-booksellers-on-their-favorite-reads-of-2023/"
+        },
+        {
+          "kind": "Story",
+          "title": "Bee on a String",
+          "author": "Siamak Vossoughi",
+          "source": "Lit Hub",
+          "url": "https://lithub.com/bee-on-a-string/"
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "day_title": "Readings for Thursday, 31 December 2026",
@@ -167,34 +195,6 @@
           "author": "Gabriela Alemán, trans. Mary Ellen Fieweger",
           "source": "Lit Hub",
           "url": "https://lithub.com/gabriela-aleman/"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-25",
-      "day_title": "Readings for Friday, 25 December 2026",
-      "day_url": "https://bradburychallenge.org/2026/12/25/",
-      "readings": [
-        {
-          "kind": "Poem",
-          "title": "Town Eclogues: Wednesday; The Tête à Tête",
-          "author": "Lady Mary Wortley Montagu",
-          "source": "Representative Poetry Online (University of Toronto)",
-          "url": "https://rpo.library.utoronto.ca/content/town-eclogues-wednesday-tete-tete"
-        },
-        {
-          "kind": "Essay",
-          "title": "Vernon Lee’s Satan the Waster: Pacifism and the Avant-Garde",
-          "author": "Amanda Gagel",
-          "source": "The Public Domain Review",
-          "url": "https://publicdomainreview.org/essay/vernon-lees-satan-the-waster-pacifism-and-the-avant-garde/"
-        },
-        {
-          "kind": "Story",
-          "title": "Abel and His Great Adventure",
-          "author": "L. M. Montgomery",
-          "source": "Library of Short Stories",
-          "url": "https://www.libraryofshortstories.com/onlinereader/abel-and-his-great-adventure"
         }
       ]
     }
