@@ -158,98 +158,134 @@ def existing_urls(database_id: str, token: str) -> set[str]:
     return urls
 
 
-def extract_article_blocks(url: str, max_blocks: int = 40) -> list[dict]:
-    """Best-effort stdlib HTML text extractor for clipping into Notion page bodies."""
-    from html.parser import HTMLParser
+READING_PROMPTS: dict[str, list[str]] = {
+    "Poem": [
+        "What single image, sound, or rhythm hit hardest?",
+        "Where does the poem shift tone or turn?",
+        "Which line would you like to remember tomorrow?",
+    ],
+    "Essay": [
+        "What is the essay's central question or argument in one sentence?",
+        "What detail, fact, or quote surprised you most?",
+        "Do you agree, push back, or want to dig deeper?",
+    ],
+    "Story": [
+        "What does the main character want—and what gets in the way?",
+        "Which scene, twist, or sentence stuck in your head?",
+        "How does the ending land (satisfying, haunting, surprising)?",
+    ],
+}
 
-    class _Extractor(HTMLParser):
-        def __init__(self) -> None:
-            super().__init__()
-            self.skip = 0
-            self.in_main = False
-            self.has_main = False
-            self.chunks: list[str] = []
 
-        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-            if tag in ("script", "style", "nav", "header", "footer", "aside", "noscript", "svg"):
-                self.skip += 1
-            elif tag in ("article", "main"):
-                self.in_main = True
-                self.has_main = True
-            elif tag in ("p", "br", "div", "li", "h1", "h2", "h3", "h4", "blockquote"):
-                self.chunks.append("\n")
+def _rich(content: str, *, bold: bool = False, italic: bool = False, link: str | None = None) -> dict:
+    item: dict = {"type": "text", "text": {"content": content}}
+    if link:
+        item["text"]["link"] = {"url": link}
+    if bold or italic:
+        item["annotations"] = {"bold": bold, "italic": italic}
+    return item
 
-        def handle_endtag(self, tag: str) -> None:
-            if tag in ("script", "style", "nav", "header", "footer", "aside", "noscript", "svg"):
-                self.skip = max(0, self.skip - 1)
-            elif tag in ("article", "main"):
-                self.in_main = False
-            elif tag in ("p", "div", "li", "h1", "h2", "h3", "h4", "blockquote"):
-                self.chunks.append("\n")
 
-        def handle_data(self, data: str) -> None:
-            if self.skip == 0 and (self.in_main or not self.has_main):
-                self.chunks.append(data)
+def build_reading_card_blocks(entry: ReadableEntry) -> list[dict]:
+    """Build a reliable, IP-safe Notion reading card with bookmark, tailored questions, and memo spaces."""
+    meta_parts = [p for p in (entry.kind, entry.author, entry.source, entry.date_iso) if p]
+    callout_text: list[dict] = [_rich(" · ".join(meta_parts), bold=True)]
+    if entry.day_url:
+        callout_text.extend([_rich("  ·  "), _rich("Bradbury Challenge Day ↗", link=entry.day_url)])
+
+    prompts = READING_PROMPTS.get(entry.kind, READING_PROMPTS["Story"])
 
     blocks: list[dict] = [
         {
             "object": "block",
             "type": "callout",
             "callout": {
-                "rich_text": [
-                    {"type": "text", "text": {"content": "Original source: "}},
-                    {"type": "text", "text": {"content": url, "link": {"url": url}}},
-                ],
-                "icon": {"type": "emoji", "emoji": "🔗"},
-                "color": "gray_background",
+                "icon": {"type": "emoji", "emoji": {"Poem": "🪶", "Essay": "☕", "Story": "📖"}.get(entry.kind, "📚")},
+                "color": {"Poem": "blue_background", "Essay": "green_background", "Story": "purple_background"}.get(
+                    entry.kind, "gray_background"
+                ),
+                "rich_text": callout_text,
             },
-        }
+        },
+        {
+            "object": "block",
+            "type": "bookmark",
+            "bookmark": {
+                "url": entry.url,
+                "caption": [_rich("Open the original piece in your browser (tip: save favorites with Notion Web Clipper).")],
+            },
+        },
+        {
+            "object": "block",
+            "type": "heading_3",
+            "heading_3": {"rich_text": [_rich(f"Reading Guide · {entry.kind}")]},
+        },
     ]
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        raw = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
-        parser = _Extractor()
-        parser.feed(raw)
-        lines = [re.sub(r"\s+", " ", ln).strip() for ln in html.unescape("".join(parser.chunks)).splitlines()]
-        paragraphs = [ln for ln in lines if ln]
-        if len("\n".join(paragraphs)) < 120:
-            blocks.append(
-                {
-                    "object": "block",
-                    "type": "paragraph",
-                    "paragraph": {
-                        "rich_text": [
-                            {
-                                "type": "text",
-                                "text": {
-                                    "content": "This source renders dynamically in a browser—open the Original source link above (or clip with Notion Web Clipper)."
-                                },
-                            }
-                        ]
-                    },
-                }
-            )
-            return blocks
-        for para in paragraphs[:max_blocks]:
-            blocks.append(
-                {
-                    "object": "block",
-                    "type": "paragraph",
-                    "paragraph": {"rich_text": [{"type": "text", "text": {"content": para[:1900]}}]},
-                }
-            )
-    except Exception as exc:
+
+    for prompt in prompts:
+        blocks.append(
+            {
+                "object": "block",
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {"rich_text": [_rich(prompt, bold=True)]},
+            }
+        )
         blocks.append(
             {
                 "object": "block",
                 "type": "paragraph",
-                "paragraph": {"rich_text": [{"type": "text", "text": {"content": f"Could not auto-clip ({exc}). Read at the link above."}}]},
+                "paragraph": {"rich_text": [_rich("→ ", italic=True)]},
             }
         )
+
+    blocks.extend(
+        [
+            {"object": "block", "type": "divider", "divider": {}},
+            {
+                "object": "block",
+                "type": "heading_3",
+                "heading_3": {"rich_text": [_rich("Memo & Quotes")]},
+            },
+            {
+                "object": "block",
+                "type": "quote",
+                "quote": {"rich_text": [_rich("Favorite line / passage: ", bold=True)]},
+            },
+            {
+                "object": "block",
+                "type": "callout",
+                "callout": {
+                    "icon": {"type": "emoji", "emoji": "📝"},
+                    "color": "gray_background",
+                    "rich_text": [_rich("Notes while reading (jot thoughts, reactions, or words to look up):")],
+                },
+            },
+            {
+                "object": "block",
+                "type": "paragraph",
+                "paragraph": {"rich_text": []},
+            },
+            {
+                "object": "block",
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {"rich_text": [_rich("1-line takeaway: ", bold=True)]},
+            },
+            {
+                "object": "block",
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {"rich_text": [_rich("Spark for my own writing: ", bold=True)]},
+            },
+            {
+                "object": "block",
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {"rich_text": [_rich("Mood / rating (1–5): ", bold=True)]},
+            },
+        ]
+    )
     return blocks
 
 
-def create_readable_page(database_id: str, token: str, entry: ReadableEntry, clip_body: bool = False) -> dict:
+def create_readable_page(database_id: str, token: str, entry: ReadableEntry) -> dict:
     payload: dict = {
         "parent": {"database_id": database_id},
         "properties": {
@@ -262,9 +298,8 @@ def create_readable_page(database_id: str, token: str, entry: ReadableEntry, cli
             "DayURL": {"url": entry.day_url},
             "Done": {"checkbox": False},
         },
+        "children": build_reading_card_blocks(entry),
     }
-    if clip_body:
-        payload["children"] = extract_article_blocks(entry.url)
     return notion_request("POST", "/pages", token, payload)
 
 
@@ -272,7 +307,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Bradbury Challenge RSS to Notion.")
     parser.add_argument("--dry-run", action="store_true", help="Fetch and parse RSS without writing to Notion.")
     parser.add_argument("--write-json", type=str, default="", help="Write grouped daily trios JSON to the given file path.")
-    parser.add_argument("--clip", action="store_true", help="Also clip readable page text into each Notion page body (for personal workspace use).")
     parser.add_argument("--days", type=int, default=1, help="Number of recent days to process (default: 1; 0 = all).")
     args = parser.parse_args()
 
@@ -332,7 +366,7 @@ def main() -> int:
         if entry.url in seen:
             skipped += 1
             continue
-        create_readable_page(database_id, token, entry, clip_body=args.clip)
+        create_readable_page(database_id, token, entry)
         seen.add(entry.url)
         created += 1
 
