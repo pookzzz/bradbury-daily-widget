@@ -1,7 +1,35 @@
 {
   "source": "https://bradburychallenge.org/feed.xml",
-  "updated_at": "2027-01-01T07:10:23Z",
+  "updated_at": "2027-01-02T06:40:42Z",
   "days": [
+    {
+      "date": "2027-01-02",
+      "day_title": "Readings for Saturday, 2 January 2027",
+      "day_url": "https://bradburychallenge.org/2027/01/02/",
+      "readings": [
+        {
+          "kind": "Poem",
+          "title": "Effet de nuit",
+          "author": "Paul Verlaine",
+          "source": "Representative Poetry Online (University of Toronto)",
+          "url": "https://rpo.library.utoronto.ca/content/effet-de-nuit"
+        },
+        {
+          "kind": "Essay",
+          "title": "Resistance to Civil Government",
+          "author": "Henry David Thoreau",
+          "source": "Wikisource",
+          "url": "https://en.wikisource.org/wiki/Aesthetic_Papers/Resistance_to_Civil_Government"
+        },
+        {
+          "kind": "Story",
+          "title": "The Stranger",
+          "author": "Ambrose Bierce",
+          "source": "Library of Short Stories",
+          "url": "https://www.libraryofshortstories.com/onlinereader/the-stranger"
+        }
+      ]
+    },
     {
       "date": "2027-01-01",
       "day_title": "Readings for Friday, 1 January 2027",
@@ -167,34 +195,6 @@
           "author": "Robert E. Howard",
           "source": "Library of Short Stories",
           "url": "https://www.libraryofshortstories.com/onlinereader/the-god-in-the-bowl"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-26",
-      "day_title": "Readings for Saturday, 26 December 2026",
-      "day_url": "https://bradburychallenge.org/2026/12/26/",
-      "readings": [
-        {
-          "kind": "Poem",
-          "title": "Cruise Control",
-          "author": "Eric Amling",
-          "source": "Lit Hub",
-          "url": "https://lithub.com/read-cruise-control-a-new-poem-by-eric-amling/"
-        },
-        {
-          "kind": "Essay",
-          "title": "Letter to the Editor: Timothy Aubry Responds to Jean-Thomas Tremblay’s Review of His “Guilty Aesthetic Pleasures”",
-          "author": "Timothy Aubry",
-          "source": "Los Angeles Review of Books",
-          "url": "https://lareviewofbooks.org/article/letter-to-the-editor-timothy-aubry-responds-to-jean-thomas-tremblays-review-his-guilty-aesthetic-pleasures/"
-        },
-        {
-          "kind": "Story",
-          "title": "Baptism",
-          "author": "Gabriela Alemán, trans. Mary Ellen Fieweger",
-          "source": "Lit Hub",
-          "url": "https://lithub.com/gabriela-aleman/"
         }
       ]
     }
