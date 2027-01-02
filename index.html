@@ -79,6 +79,30 @@
       cursor: pointer;
     }
     select:hover { border-color: var(--blue); }
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .refresh-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--poem-bg);
+      color: var(--blue);
+    }
+    .refresh-btn:disabled { opacity: 0.65; cursor: wait; }
+    .refresh-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .refresh-btn.loading svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -161,6 +185,13 @@
       </div>
       <div class="controls">
         <select id="day-select" aria-label="Select reading day"></select>
+        <button id="refresh-btn" class="refresh-btn" type="button" title="Reload latest synced readings" aria-label="Refresh readings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
       </div>
     </div>
     <div id="cards" class="grid">Loading today's readings…</div>
@@ -172,15 +203,30 @@
 
   <script>
     const daySelect = document.getElementById("day-select");
+    const refreshBtn = document.getElementById("refresh-btn");
     const cardsEl = document.getElementById("cards");
     const dayLinkEl = document.getElementById("day-link");
     const updatedEl = document.getElementById("updated-at");
     let feedData = null;
+    let statusTimer = null;
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+
+    function baseUpdatedLabel(data) {
+      return data && data.updated_at ? "Updated " + data.updated_at.slice(0, 10) : "";
+    }
+
+    function flashStatus(note) {
+      clearTimeout(statusTimer);
+      const base = baseUpdatedLabel(feedData);
+      updatedEl.textContent = base ? base + " · " + note : note;
+      statusTimer = setTimeout(() => {
+        updatedEl.textContent = baseUpdatedLabel(feedData);
+      }, 2500);
     }
 
     function renderDay(idx) {
@@ -199,19 +245,52 @@
       `).join("");
     }
 
-    daySelect.addEventListener("change", () => renderDay(daySelect.selectedIndex));
+    function loadFeed(isManual = false) {
+      const prevDate = daySelect.value;
+      const prevLatest = feedData && feedData.days && feedData.days[0] ? feedData.days[0].date : null;
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add("loading");
 
-    fetch("./today.json?v=" + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        feedData = data;
-        daySelect.innerHTML = data.days.map(d => `<option value="${esc(d.date)}">${esc(d.date)}</option>`).join("");
-        if (data.updated_at) updatedEl.textContent = "Updated " + data.updated_at.slice(0, 10);
-        renderDay(0);
-      })
-      .catch(() => {
-        cardsEl.textContent = "Unable to load today's feed. Open bradburychallenge.org directly.";
-      });
+      fetch("./today.json?v=" + Date.now(), { cache: "no-store" })
+        .then(r => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(data => {
+          feedData = data;
+          const days = Array.isArray(data.days) ? data.days : [];
+          daySelect.innerHTML = days.map(d => `<option value="${esc(d.date)}">${esc(d.date)}</option>`).join("");
+          const newLatest = days[0] ? days[0].date : null;
+          let targetIdx = 0;
+          if (isManual && prevDate && newLatest === prevLatest) {
+            const found = days.findIndex(d => d.date === prevDate);
+            if (found >= 0) targetIdx = found;
+          }
+          daySelect.selectedIndex = targetIdx;
+          renderDay(targetIdx);
+          if (isManual) {
+            flashStatus(newLatest && newLatest !== prevLatest ? "new readings loaded" : "up to date");
+          } else {
+            updatedEl.textContent = baseUpdatedLabel(data);
+          }
+        })
+        .catch(() => {
+          if (!feedData) {
+            cardsEl.textContent = "Unable to load today's feed. Open bradburychallenge.org directly.";
+          } else {
+            flashStatus("refresh failed");
+          }
+        })
+        .finally(() => {
+          refreshBtn.disabled = false;
+          refreshBtn.classList.remove("loading");
+        });
+    }
+
+    daySelect.addEventListener("change", () => renderDay(daySelect.selectedIndex));
+    refreshBtn.addEventListener("click", () => loadFeed(true));
+
+    loadFeed(false);
   </script>
 </body>
 </html>
