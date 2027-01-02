@@ -371,12 +371,21 @@ def main() -> int:
                     "url": e.url,
                 }
             )
+        out_path = Path(args.write_json)
+        new_days = list(days_map.values())
+        if out_path.exists():
+            try:
+                existing_payload = json.loads(out_path.read_text(encoding="utf-8"))
+                if existing_payload.get("days") == new_days:
+                    print(f"No new readings; {out_path} unchanged ({len(new_days)} days).")
+                    return 0
+            except (json.JSONDecodeError, OSError):
+                pass
         out_payload = {
             "source": FEED_URL,
             "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "days": list(days_map.values()),
+            "days": new_days,
         }
-        out_path = Path(args.write_json)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(out_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Wrote {len(out_payload['days'])} days ({len(entries)} readables) to {out_path}")

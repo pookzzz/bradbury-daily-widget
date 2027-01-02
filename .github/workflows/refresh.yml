@@ -2,7 +2,10 @@ name: Daily Bradbury RSS Refresh
 
 on:
   schedule:
-    - cron: "15 0 * * *"
+    # Primary check shortly after bradburychallenge.org publishes (00:05 GMT / midnight Lisbon)
+    - cron: "23 0 * * *"
+    # Follow-up check ~3.5 hours later to catch late upstream publishes or cron delays
+    - cron: "47 3 * * *"
   workflow_dispatch:
 
 permissions:
